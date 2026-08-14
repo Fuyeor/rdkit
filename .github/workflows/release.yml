@@ -70,9 +70,10 @@ jobs:
           version='${{ steps.version.outputs.version }}'
           asset="dist/rdkit_${version//./_}_ubuntu_22_04_amd64.tar.gz"
           test -s "$asset"
-          tar -tzf "$asset" | grep -q '/Code/RDGeneral/RDConfig.h'
-          tar -tzf "$asset" | grep -q '/build/lib/libRDKitMolDraw2D.so$'
-          tar -tzf "$asset" | grep -q '/build/lib/libboost_serialization.so.1.81.0$'
+          tar -tzf "$asset" > /tmp/rdkit-archive-contents.txt
+          grep -q '/Code/RDGeneral/RDConfig.h' /tmp/rdkit-archive-contents.txt
+          grep -q '/build/lib/libRDKitMolDraw2D.so$' /tmp/rdkit-archive-contents.txt
+          grep -q '/build/lib/libboost_serialization.so.1.81.0$' /tmp/rdkit-archive-contents.txt
           sha256sum --check "dist/rdkit_${version//./_}_sha256.txt"
 
       - name: Publish GitHub Release
