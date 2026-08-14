@@ -83,10 +83,16 @@ jobs:
           set -euo pipefail
           version='${{ steps.version.outputs.version }}'
           asset="dist/rdkit_${version//./_}_ubuntu_22_04_amd64.tar.gz"
-          gh release create "v${version}" \
-            "$asset" \
-            "dist/rdkit_${version//./_}_manifest.txt" \
-            "dist/rdkit_${version//./_}_sha256.txt" \
-            --repo "${GITHUB_REPOSITORY}" \
-            --title "RDKit ${version} prebuilt for Ubuntu 22.04" \
-            --notes "Self-built from upstream RDKit Release_${version//./_}. This archive contains C++ shared libraries, headers, and Boost runtime libraries required by chemistry; Python wrappers and C++ tests are disabled."
+          release_tag="v${version}"
+          manifest="dist/rdkit_${version//./_}_manifest.txt"
+          checksum="dist/rdkit_${version//./_}_sha256.txt"
+          if gh release view "$release_tag" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            gh release upload "$release_tag" "$asset" "$manifest" "$checksum" \
+              --repo "${GITHUB_REPOSITORY}" --clobber
+          else
+            gh release create "$release_tag" \
+              "$asset" "$manifest" "$checksum" \
+              --repo "${GITHUB_REPOSITORY}" \
+              --title "RDKit ${version} prebuilt for Ubuntu 22.04" \
+              --notes "Self-built from upstream RDKit Release_${version//./_}. This archive contains C++ shared libraries, headers, and Boost runtime libraries required by chemistry; Python wrappers and C++ tests are disabled."
+          fi

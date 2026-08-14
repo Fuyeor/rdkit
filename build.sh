@@ -93,6 +93,9 @@ tar --sort=name --owner=0 --group=0 --numeric-owner \
 printf 'RDKit version: %s\nUpstream ref: %s\nBoost version: %s\nArtifact: %s\n' \
   "$VERSION" "$UPSTREAM_REF" "$BOOST_VERSION" "$(basename "$ASSET")" \
   > "$DIST_DIR/rdkit_${VERSION_UNDERSCORE}_manifest.txt"
-sha256sum "$ASSET" | tee "$DIST_DIR/rdkit_${VERSION_UNDERSCORE}_sha256.txt"
+(
+  cd "$(dirname "$ASSET")"
+  sha256sum "$(basename "$ASSET")"
+) | tee "$DIST_DIR/rdkit_${VERSION_UNDERSCORE}_sha256.txt"
 
 echo "Created $ASSET"
